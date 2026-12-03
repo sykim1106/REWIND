@@ -86,7 +86,7 @@ python scripts/recommend.py --gen diff --gen-seed 42 --fights all \
 python scripts/recommend.py --gen diff --gen-seed 42 --summarize
 ```
 
-`--fights aligned944` restricts the run to the 944 fights of the paper, `--fights recovered` to the 905 rebuilt fights. The selection rule of the paper run is the default (`--rule paper`); `--rule eq12 --w 1 --eta1 0 --eta2 0 --eps 0` selects by the Utility Score of Eq. 12 with its guard terms, and `--presets aggressive,neutral,defensive` adds the Table 15 weight presets. Output rows (one per fight) hold the baseline and candidate risks, ΔR_ally, ΔR_opp, the Utility Score, the selected candidate and the team-scale (Form) fields; `--summarize` aggregates them with match-clustered bootstrap intervals, separately for all fights, the 944 aligned fights and the 905 recovered fights, and with the team-scale-only restriction.
+`--fights all` (the default) runs the 1,871 test fights of the paper. `--fights aligned944` and `--fights recovered` restrict the run to its two parts, the 944 fights whose generation window lies inside a stored encounter segment and the 905 fights rebuilt around the first death. The selection rule of the paper run is the default (`--rule paper`); `--rule eq12 --w 1 --eta1 0 --eta2 0 --eps 0` selects by the Utility Score of Eq. 12 with its guard terms, and `--presets aggressive,neutral,defensive` adds the weight presets of Table 3. Output rows (one per fight) hold the baseline and candidate risks, ΔR_ally, ΔR_opp, the Utility Score, the selected candidate and the team-scale (Form) fields; `--summarize` aggregates them with match-clustered bootstrap intervals, separately for all 1,871 fights and for the two parts, and with the team-scale-only restriction.
 
 ### Human evaluation
 
