@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>REWIND Human Evaluation Demo</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <h1>REWIND Human Evaluation <span>Demo</span></h1>
+  <nav id="parts"></nav>
+  <p class="note">One example item per part. Nothing is recorded. In the study each item had a 20-second limit; here there is no clock.</p>
+</header>
+<main>
+  <section id="intro" class="card">
+    <p class="eyebrow" id="inter-eyebrow"></p>
+    <h2 id="inter-title"></h2>
+    <div id="inter-body"></div>
+    <button id="begin" class="primary">SHOW THE ITEM</button>
+  </section>
+  <section id="task" class="hidden">
+    <div id="question" class="q"></div>
+    <div id="chip" class="chip hidden"></div>
+    <div id="row">
+      <div id="pan-blue" class="pan"></div>
+      <div id="stage"></div>
+      <div id="pan-red" class="pan"></div>
+    </div>
+    <div id="ctl">
+      <button id="playbtn">▶ PLAY</button>
+      <button id="replay">↺ REPLAY</button>
+      <input id="seek" type="range" min="0" max="106" step="0.1" value="0">
+      <span id="tlabel"></span>
+      <span id="speed" class="chips"><span class="sp" data-v="0.5">0.5×</span><span class="sp on" data-v="1">1×</span><span class="sp" data-v="2">2×</span></span>
+      <button id="zoom">⊙ FIGHT ZOOM</button>
+    </div>
+    <p class="legend"><b class="b">●</b> blue team <b class="r">●</b> red team <b class="o">●</b> highlighted role &nbsp;·&nbsp; the white tick on the progress bar marks the start of the comparison window; cooldowns freeze there.</p>
+    <div id="answers"></div>
+    <div id="reveal" class="card hidden"></div>
+  </section>
+</main>
+<footer>2D renderer of the study interface (the study used a 3D view of the same data). Map and portraits are loaded from Riot Data Dragon at runtime; a plain grid and initials are shown offline.</footer>
+<script src="app.js"></script>
+</body>
+</html>

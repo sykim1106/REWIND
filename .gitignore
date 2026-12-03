@@ -1,0 +1,13 @@
+/data/
+/results/
+/checkpoints/
+logs/
+runs/
+*.pt
+*.jsonl
+*.log
+__pycache__/
+.ipynb_checkpoints/
+.pytest_cache/
+rewind/**/*.npz
+tests/**/*.npz

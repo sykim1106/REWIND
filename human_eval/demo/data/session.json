@@ -1,0 +1,57 @@
+{
+ "n": {
+  "A": 1,
+  "B": 1,
+  "C": 1,
+  "D": 1,
+  "E": 1,
+  "F": 1
+ },
+ "orderA": [
+  "t000X"
+ ],
+ "orderB": [
+  "t001"
+ ],
+ "sideB": {
+  "t001": "XY"
+ },
+ "orderC": [
+  "t002"
+ ],
+ "sideC": {
+  "t002": "XY"
+ },
+ "labels": {
+  "t002": {
+   "X": "RECOMMENDED",
+   "Y": "ACTUAL"
+  }
+ },
+ "orderD": [
+  "t003"
+ ],
+ "verD": {
+  "t003": "X"
+ },
+ "orderE": [
+  "t005"
+ ],
+ "orderF": [
+  "t004"
+ ],
+ "verF": {
+  "t004": "Y"
+ },
+ "limit_s": 20,
+ "retry_max": 1,
+ "group": "tutorial",
+ "tasks": [
+  "A",
+  "B",
+  "C",
+  "D",
+  "E",
+  "F"
+ ]
+}
