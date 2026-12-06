@@ -9,6 +9,8 @@ MAX_LEAD = 68
 MIN_LEAD = 32
 OBJECTIVES = {"baron": (4950.0, 10400.0), "dragon": (9850.0, 4400.0)}
 OBJ_RADIUS = 2300.0
+PARTS = {"aligned": ("case_index.json", "segments"), "recovered": ("case_index_recovered.json", "segments_recovered"),
+         "padded": ("case_index_padded.json", "segments_padded")}
 
 
 def to_raw(xz):
@@ -83,8 +85,7 @@ def build_case_index(tensor_dir, segment_dir, W=None, T_F=None):
 
 def load_case_index(kind="aligned", data_dir=None):
     data_dir = Path(data_dir or config.DATA)
-    name = {"aligned": "case_index.json", "recovered": "case_index_recovered.json"}[kind]
-    recs = json.load(open(data_dir / name))["aligned"]
+    recs = json.load(open(data_dir / PARTS[kind][0]))["aligned"]
     for r in recs:
         r["kind"] = kind
     return recs
@@ -92,8 +93,7 @@ def load_case_index(kind="aligned", data_dir=None):
 
 def segment_path(rec, data_dir=None):
     data_dir = Path(data_dir or config.DATA)
-    sub = "segments_recovered" if rec.get("kind") == "recovered" else "segments"
-    return data_dir / sub / f"{rec['mid']}.npz"
+    return data_dir / PARTS[rec.get("kind", "aligned")][1] / f"{rec['mid']}.npz"
 
 
 def is_short_future(rec, seg, T_F=None):
@@ -118,12 +118,9 @@ def filtered_index(records, min_blue=2, min_parts=4, drop_short_future=True, dat
     return out
 
 
-def fight_list(fights="all", data_dir=None, **kw):
-    out = []
-    if fights in ("all", "aligned944", "aligned"):
-        recs = filtered_index(load_case_index("aligned", data_dir), data_dir=data_dir, **kw)
-        out += [(i, r) for i, r in enumerate(recs)]
-    if fights in ("all", "recovered"):
-        recs = filtered_index(load_case_index("recovered", data_dir), data_dir=data_dir, drop_short_future=False)
-        out += [(100000 + i, r) for i, r in enumerate(recs)]
+def fight_list(data_dir=None, **kw):
+    out = [(i, r) for i, r in enumerate(filtered_index(load_case_index("aligned", data_dir), data_dir=data_dir, **kw))]
+    for base, kind in ((100000, "recovered"), (200000, "padded")):
+        recs = filtered_index(load_case_index(kind, data_dir), data_dir=data_dir, drop_short_future=False)
+        out += [(base + i, r) for i, r in enumerate(recs)]
     return out

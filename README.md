@@ -8,7 +8,7 @@ The six human-evaluation tasks (A–F), as shown to the raters: a 32-frame lead-
 | **Task C · Labeled comparison**<br><img src="human_eval/figures/taskC.gif" alt="Task C" width="100%"> | **Task D · Executability**<br><img src="human_eval/figures/taskD.gif" alt="Task D" width="100%"> |
 | **Task E · Teamfight or not**<br><img src="human_eval/figures/taskE.gif" alt="Task E" width="100%"> | **Task F · Who dies?**<br><img src="human_eval/figures/taskF.gif" alt="Task F" width="100%"> |
 
-Code, data and human-evaluation material for REWIND. The repository covers the whole pipeline of the paper:
+This repository holds only the code of REWIND, because Riot's policies do not permit redistributing the replay-derived data. It covers the whole pipeline of the paper:
 
 | Component | Package | Script | Notebook |
 |---|---|---|---|
@@ -33,7 +33,7 @@ Python 3.10, PyTorch 2.4.1 (CUDA 12.1). The tests run on the CPU in about a minu
 
 ## Data
 
-This repository holds the code only. Because Riot's policies do not explicitly permit redistributing replay-derived data, the fight tensors, trajectory segments, window index, alignment records, training statistics and model checkpoints are not distributed. The code reads them from `data/` (or from `REWIND_DATA=/path/to/data`) and writes outputs to `results/` (or `REWIND_RESULTS=/path/to/outputs`); `rewind/config.py` and `rewind/io.py` define the expected layout. Match identifiers in the code and notebooks are anonymous (`M####`).
+The fight tensors, trajectory segments, window index, alignment records, training statistics and model checkpoints are not distributed. The code reads them from `data/` (or from `REWIND_DATA=/path/to/data`) and writes outputs to `results/` (or `REWIND_RESULTS=/path/to/outputs`); `rewind/config.py` and `rewind/io.py` define the expected layout. Match identifiers in the code and notebooks are anonymous (`M####`).
 
 The split is the match-level split of the paper: 14,101 / 1,755 / 1,871 teamfights (train / validation / test), 8,628 test windows for generation metrics, and the 1,871 test fights for the recommendation experiment.
 
@@ -81,12 +81,12 @@ Every generator, DTG included, is evaluated on the full set of test windows. Res
 
 ```
 python scripts/train_tfgn.py --arch tfgn --seed 42                       # the risk model used for scoring
-python scripts/recommend.py --gen diff --gen-seed 42 --fights all \
+python scripts/recommend.py --gen diff --gen-seed 42 \
     --tfgn-ckpt results/tfgn/ckpt_tfgn_s42.pt --shard 0 --nshard 4       # the 1,871 test fights, S = 1,024 candidates, chunks of 64
 python scripts/recommend.py --gen diff --gen-seed 42 --summarize
 ```
 
-`--fights all` (the default) runs the 1,871 test fights of the paper. `--fights aligned944` and `--fights recovered` restrict the run to its two parts, the 944 fights whose generation window lies inside a stored encounter segment and the 905 fights rebuilt around the first death. The selection rule of the paper run is the default (`--rule paper`); `--rule eq12 --w 1 --eta1 0 --eta2 0 --eps 0` selects by the Utility Score of Eq. 12 with its guard terms, and `--presets aggressive,neutral,defensive` adds the weight presets of Table 3. Output rows (one per fight) hold the baseline and candidate risks, ΔR_ally, ΔR_opp, the Utility Score, the selected candidate and the team-scale (Form) fields; `--summarize` aggregates them with match-clustered bootstrap intervals, separately for all 1,871 fights and for the two parts, and with the team-scale-only restriction.
+The run covers the 1,871 test fights of the paper and selects by the Utility Score of Eq. 12 with w = 1, η1 = η2 = 0 and ε = 0 (`--w`, `--eta1`, `--eta2`, `--eps`); `--presets aggressive,neutral,defensive` adds the weight presets of Table 3. Output rows (one per fight) hold the baseline and candidate risks, ΔR_ally, ΔR_opp, the Utility Score, the selected candidate and the team-scale (Form) fields; `--summarize` aggregates them with match-clustered bootstrap intervals, also for the team-scale-only selection.
 
 ### Human evaluation
 
@@ -100,20 +100,15 @@ scripts/       command-line entry points
 notebooks/     00_setup … 07_human_eval (drivers around the package; outputs cleared)
 tests/         pytest suite (CPU)
 assets/        champion vocabulary and static attributes, walkable-terrain mask
-human_eval/    tasks, figures, demo, guide, analysis
+human_eval/    tasks, figures, demo, guide
 ```
 
 ## Third-party material
 
 Champion attributes and the champion vocabulary are game constants. The human-evaluation demo loads the minimap image and champion portraits from Riot's Data Dragon at run time; no game-client-derived 3D asset is redistributed (see `human_eval/README.md`).
 
-## Data collection and Riot's third-party-application policy
+## Data collection
 
-The match records behind this repository were produced by instrumenting the *League of Legends* game client while it **played back replays of finished matches** (the "replay-client instrumentation" of the paper). The recorder read the per-frame game state (positions, health, resources, cooldowns, levels, deaths of the ten players) from the replay client's memory. It is read-only, runs only on replays after the match has ended, never runs during a live game, shows nothing to any player and takes no action in any game, and does not modify the client. Reading game state from a replay is not an issue under Riot's published policies, for the following reasons.
-
-- **The Third-Party Applications policy concerns live play.** Riot's support article [*Third Party Applications*](https://support.riotgames.com/en-us/riot/events/third-party-applications) (February 10, 2025) states the principle "No software should compromise game integrity or negatively impact the in-game player experience, from the moment you press 'Play' until you log off", and prohibits applications that give a measurable player advantage: exposing information that is intentionally obfuscated, taking actions on your behalf, drawing conclusions for you during gameplay, or altering your field of intelligence. A replay of a finished match involves none of these: no player is in the game, a replay exposes the full state of both teams to every viewer by design, and nothing reaches a live game. The same article lists stat tracking as an acceptable use of third-party applications.
-- **Reading game memory was explicitly permitted at the time of recording.** Riot's support article [*Game Memory Access Removed for Third Party Apps*](https://support.riotgames.com/en-us/riot/performance/game-memory-access-removed-for-third-party-apps) (September 29, 2026) states that Riot has allowed third-party applications "to read from or write to game memory for extracurricular use cases, including things like trackers, overlays, or mods", and announces that from October 6, 2026 game memory access is prevented by default for unknown third-party applications, with a grace period until April 2027 for approved tools, which must then use the official APIs. All recordings used here were made before this change, under the policy that permitted memory reading; the recorder is not and has never been a cheat, bot or overlay.
-- **Going forward, the same data is available through official interfaces.** Riot provides the [Replay API](https://developer.riotgames.com/docs/lol) (playback control of a replay in the client) and the Live Client Data API, which exposes the game state of all players during replay playback. The recorder can be rebuilt on these interfaces without reading memory; the method does not depend on how the per-frame state was obtained.
-- **Replay access.** In October 2026 (patches 26.20–26.21) Riot also restricted downloading replays of matches one did not play in and third-party replay downloads. The recordings predate this change, and this repository contains no replay files, no raw client data and no derived tensors.
+The match records were produced by instrumenting the *League of Legends* game client while it played back replays of finished matches. The recorder only read the per-frame game state (positions, health, resources, cooldowns, levels and deaths of the ten players) from the replay client's memory. It never ran during a live game, showed nothing to any player and did not modify the client, so it lies outside what Riot's [*Third Party Applications*](https://support.riotgames.com/en-us/riot/events/third-party-applications) policy restricts. All recordings were made while Riot still allowed third-party applications to read game memory, before the restrictions on memory access and on replay downloads of October 2026 ([*Game Memory Access Removed for Third Party Apps*](https://support.riotgames.com/en-us/riot/performance/game-memory-access-removed-for-third-party-apps)). The same per-frame state is also available through Riot's official [Replay API](https://developer.riotgames.com/docs/lol) and Live Client Data API.
 
 *League of Legends* and its assets remain Riot Games' property.

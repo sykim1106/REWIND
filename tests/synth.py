@@ -49,7 +49,8 @@ def write_release(root, n_fights=2, T_pre=40, a_loc=100, F=200):
     (root / "tensors_tau14c" / "test").mkdir(parents=True)
     (root / "segments").mkdir()
     (root / "segments_recovered").mkdir()
-    recs, recs_r = [], []
+    (root / "segments_padded").mkdir()
+    recs, recs_r, recs_p = [], [], []
     for k in range(n_fights):
         mid = f"M{k+1:04d}"
         seg = make_segment(F, seed=k)
@@ -68,7 +69,15 @@ def write_release(root, n_fights=2, T_pre=40, a_loc=100, F=200):
         np.savez_compressed(root / "tensors_tau14c" / "test" / name_r, **dr)
         recs_r.append(dict(mid=mid, si=0, a_loc=a_loc, g_loc=a_loc - 68, t0_loc=a_loc - T_pre, amap=parts, fight=name_r, n_blue=3,
                            n_parts=len(parts), raw_anchor=a_loc))
+        segp = make_segment(F, seed=200 + k)
+        np.savez_compressed(root / "segments_padded" / f"{mid}.npz", **segp)
+        name_p = f"{mid}_e002.npz"
+        dp = make_fight(segp, parts, a_loc, T_pre, mid, name_p)
+        np.savez_compressed(root / "tensors_tau14c" / "test" / name_p, **dp)
+        recs_p.append(dict(mid=mid, si=0, a_loc=a_loc, g_loc=a_loc - 68, t0_loc=a_loc - T_pre, amap=parts, fight=name_p, n_blue=3,
+                           n_parts=len(parts), raw_anchor=a_loc))
     json.dump(dict(aligned=recs, skip_reasons={}, rule="synthetic"), open(root / "case_index.json", "w"))
     json.dump(dict(aligned=recs_r, skip_reasons={}, n_skipped=0, rule="synthetic"), open(root / "case_index_recovered.json", "w"))
+    json.dump(dict(aligned=recs_p, rule="synthetic"), open(root / "case_index_padded.json", "w"))
     json.dump(dict(no_res=["Aatrox"]), open(root / "champ_nores.json", "w"))
     return recs, recs_r

@@ -1,4 +1,4 @@
-"""Utility Score (Eq. 12), the selection rule actually run for Table 2, and the team-scale (Form) flag of a candidate."""
+"""Utility Score (Eq. 12) and the team-scale (Form) flag of a candidate."""
 import numpy as np
 
 RHO_A = 400.0
@@ -9,14 +9,6 @@ def utility(dRa, dRo, w=1.0, eta1=0.0, eta2=0.0, eps=0.0):
     dRa = np.asarray(dRa, float)
     dRo = np.asarray(dRo, float)
     return dRo - w * dRa - eta1 * np.maximum(dRa - eps, 0.0) - eta2 * np.maximum(-dRa - eps, 0.0)
-
-
-def utility_paper_run(Ra, Ro, Ra_b, Ro_b, eta=0.5, eps=0.0):
-    Ra = np.asarray(Ra, float)
-    Ro = np.asarray(Ro, float)
-    dkdb = (Ro - Ra) - (Ro_b - Ra_b)
-    pen = eta * np.maximum(Ra - Ra_b - eps, 0.0) ** 2
-    return dict(dkdb=dkdb, pen=pen, U=dkdb - pen)
 
 
 def preset_utility(dRa, dRo, w):

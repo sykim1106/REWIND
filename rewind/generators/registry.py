@@ -94,7 +94,8 @@ def batch_from_segment(seg, rec, device, seg_dir=None):
     from ..dtg import windows
     if "test" not in _DS:
         _DS["test"] = windows.VitalsWindowDataset("test")
-    if seg_dir is None and rec.get("kind") == "recovered":
-        seg_dir = config.DATA / "segments_recovered"
+    if seg_dir is None and rec.get("kind", "aligned") != "aligned":
+        from ..recommend.align import segment_path
+        seg_dir = segment_path(rec).parent
     batch, _ = windows.batch_for(_DS["test"], rec, 1, device, seg_dir=seg_dir)
     return batch

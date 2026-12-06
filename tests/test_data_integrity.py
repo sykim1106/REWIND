@@ -31,6 +31,5 @@ def test_windows_and_alignment_counts():
     from rewind.recommend import align
     idx = W.load_windows_index("test")
     assert sum(int(r[3]) for r in idx) == 8628
-    rec = align.load_case_index("aligned")
-    assert len(rec) == 945 and len(align.filtered_index(rec)) == 944
-    assert len(align.load_case_index("recovered")) == 905
+    fl = align.fight_list()
+    assert len(fl) == 1871 and {r["fight"] for _, r in fl} == {p.name for p in io.list_fights("test")}

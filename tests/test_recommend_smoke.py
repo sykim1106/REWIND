@@ -29,21 +29,21 @@ def stub_probs(model, X28, team, chunk=512):
 def test_recommend_smoke(tmp_path):
     synth.write_release(tmp_path / "data", n_fights=2)
     out = tmp_path / "res"
-    r = run.recommend("stub", 42, fights="all", S=16, chunk=8, out=out, device="cpu", sampler=StubSampler(), tfgn=object(),
+    r = run.recommend("stub", 42, S=16, chunk=8, out=out, device="cpu", sampler=StubSampler(), tfgn=object(),
                       probs_fn=stub_probs, batch_fn=stub_batch, data_dir=tmp_path / "data", presets=["aggressive", "neutral", "defensive"],
                       log_every=0)
-    assert r["n_done"] == 4 and r["n_skipped"] == 0
+    assert r["n_done"] == 6 and r["n_skipped"] == 0
     rows = [json.loads(l) for l in open(out / "stub_s42" / "shard0.jsonl")]
-    assert len(rows) == 4 and {x["kind"] for x in rows} == {"aligned", "recovered"}
+    assert len(rows) == 6 and {x["kind"] for x in rows} == {"aligned", "recovered", "padded"}
     for x in rows:
         assert set(run.ROW_KEYS[:12]) <= set(x) and x["gen_frames"] == 68 and 0 <= x["best_k"] < 16
-        assert abs((x["dRo"] - x["dRa"]) - x["U"]) <= 0.5 * max(x["dRa"], 0) ** 2 + 1e-9
+        assert abs((x["dRo"] - x["dRa"]) - x["U"]) <= 1e-6
         assert set(x["presets"]) == {"aggressive", "neutral", "defensive"}
-    r2 = run.recommend("stub", 42, fights="all", S=16, chunk=8, out=out, device="cpu", sampler=StubSampler(), tfgn=object(),
+    r2 = run.recommend("stub", 42, S=16, chunk=8, out=out, device="cpu", sampler=StubSampler(), tfgn=object(),
                        probs_fn=stub_probs, batch_fn=stub_batch, data_dir=tmp_path / "data", log_every=0)
-    assert r2["n_done"] == 0 and len(run.load_rows(out / "stub_s42")) == 4
+    assert r2["n_done"] == 0 and len(run.load_rows(out / "stub_s42")) == 6
     s = run.summarize(out / "stub_s42", B=50)
-    assert s["all"]["n"] == 4 and s["aligned"]["n"] == 2 and s["recovered"]["n"] == 2
+    assert s["all"]["n"] == 6
     assert len(s["all"]["dRa_ci"]) == 2 and (out / "stub_s42" / "summary.json").exists()
 
 

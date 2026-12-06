@@ -16,16 +16,6 @@ def test_eq12_guards_activate_beyond_eps():
     np.testing.assert_allclose(u, [-0.15 - 0.05, 0.15 - 2.0 * 0.05, -0.05])
 
 
-def test_paper_run_penalty_is_squared_one_sided():
-    Ra = np.array([0.3, 0.6])
-    Ro = np.array([0.7, 0.9])
-    out = U.utility_paper_run(Ra, Ro, Ra_b=0.5, Ro_b=0.5, eta=0.5, eps=0.0)
-    np.testing.assert_allclose(out["dkdb"], (Ro - Ra) - 0.0)
-    np.testing.assert_allclose(out["pen"], [0.0, 0.5 * 0.1 ** 2])
-    np.testing.assert_allclose(out["U"], out["dkdb"] - out["pen"])
-    np.testing.assert_allclose(U.utility_paper_run(Ra, Ro, 0.5, 0.5, eta=0.0)["U"], U.utility(Ra - 0.5, Ro - 0.5))
-
-
 def test_gate_fire_needs_two_per_team_within_range():
     pos = np.array([[[0, 0], [100, 0], [200, 0], [300, 0]] + [[9000 + 2000 * k, 9000] for k in range(6)]], float)
     team = np.array([100, 100, 200, 200, 100, 100, 100, 200, 200, 200])

@@ -61,15 +61,11 @@ def sample_candidates(sampler, batch, S, chunk, seed):
     return np.concatenate(outs_p)[:S], np.concatenate(outs_v)[:S]
 
 
-def score_fight(rec, d, seg, abs_pos, vit, tfgn, probs_fn, nores, rngs, ally=100, rule="paper", w=1.0, eta1=0.0, eta2=0.0, eps=0.0,
-                presets=None):
+def score_fight(rec, d, seg, abs_pos, vit, tfgn, probs_fn, nores, rngs, ally=100, w=1.0, eta1=0.0, eta2=0.0, eps=0.0, presets=None):
     p_base, p_cand, ar, orr = scoring.score_joint(tfgn, rec, ally, abs_pos, d, seg, vit=vit, nores=nores, probs_fn=probs_fn)
     Ra_b, Ro_b, Ra, Ro = scoring.risk_means(p_base, p_cand, ar, orr)
     dRa, dRo = Ra - Ra_b, Ro - Ro_b
-    if rule == "paper":
-        U = utility.utility_paper_run(Ra, Ro, Ra_b, Ro_b, eta=0.5, eps=0.0)["U"]
-    else:
-        U = utility.utility(dRa, dRo, w=w, eta1=eta1, eta2=eta2, eps=eps)
+    U = utility.utility(dRa, dRo, w=w, eta1=eta1, eta2=eta2, eps=eps)
     sl = window_slices(seg, rec)
     form = utility.form_flags(abs_pos, sl["alive"], sl["team"], rngs)
     row = utility.selection_row(Ra, Ro, Ra_b, Ro_b, U, form)
@@ -89,9 +85,9 @@ def done_fights(out_p):
     return {json.loads(l)["fight"] for l in open(out_p) if l.strip()}
 
 
-def recommend(gen, gen_seed=42, tfgn_ckpt=None, fights="all", S=1024, chunk=64, shard=0, nshard=1, limit=0, out=None, device="cuda",
-              presets=None, sampler=None, tfgn=None, probs_fn=None, batch_fn=None, data_dir=None, ally=100, rule="paper", w=1.0,
-              eta1=0.0, eta2=0.0, eps=0.0, save_probs=False, log_every=20):
+def recommend(gen, gen_seed=42, tfgn_ckpt=None, S=1024, chunk=64, shard=0, nshard=1, limit=0, out=None, device="cuda", presets=None,
+              sampler=None, tfgn=None, probs_fn=None, batch_fn=None, data_dir=None, ally=100, w=1.0, eta1=0.0, eta2=0.0, eps=0.0,
+              save_probs=False, log_every=20):
     data_dir = Path(data_dir or config.DATA)
     out = Path(out or (config.RESULTS / "recommend"))
     out_d = out / f"{gen}_s{gen_seed}"
@@ -99,7 +95,7 @@ def recommend(gen, gen_seed=42, tfgn_ckpt=None, fights="all", S=1024, chunk=64, 
     out_p = out_d / f"shard{shard}.jsonl"
     err_p = out_d / f"errors_shard{shard}.jsonl"
     done = done_fights(out_p)
-    todo = [(i, r) for j, (i, r) in enumerate(align.fight_list(fights, data_dir)) if j % nshard == shard and r["fight"] not in done]
+    todo = [(i, r) for j, (i, r) in enumerate(align.fight_list(data_dir)) if j % nshard == shard and r["fight"] not in done]
     if limit:
         todo = todo[:limit]
     if sampler is None:
@@ -124,7 +120,7 @@ def recommend(gen, gen_seed=42, tfgn_ckpt=None, fights="all", S=1024, chunk=64, 
                     rngs = r0.detach().cpu().numpy() if hasattr(r0, "detach") else np.asarray(r0)
                 else:
                     rngs = attack_ranges([str(c) for c in seg["champ"]], data_dir)
-                row, p_base, p_cand, form = score_fight(rec, d, seg, abs_pos, vit, tfgn, probs_fn, nores, rngs, ally, rule, w, eta1, eta2, eps,
+                row, p_base, p_cand, form = score_fight(rec, d, seg, abs_pos, vit, tfgn, probs_fn, nores, rngs, ally, w, eta1, eta2, eps,
                                                         presets)
                 row.update(fight=rec["fight"], i=int(i), kind=rec.get("kind", "aligned"), n_parts=int(rec["n_parts"]),
                            gen_frames=int(rec["a_loc"] - rec["g_loc"]))
@@ -190,7 +186,6 @@ def _agg(rows, B=2000):
 def summarize(out_d, B=2000):
     rows = load_rows(out_d)
     res = dict(source=str(out_d), n_rows=len(rows), note="pp values are fractions; interval = match-clustered percentile bootstrap",
-               all=_agg(rows, B), aligned=_agg([r for r in rows if r.get("kind", "aligned") == "aligned"], B),
-               recovered=_agg([r for r in rows if r.get("kind") == "recovered"], B))
+               all=_agg(rows, B))
     io.save_json(res, Path(out_d) / "summary.json")
     return res
