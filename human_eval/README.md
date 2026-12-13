@@ -1,0 +1,60 @@
+# Human evaluation
+
+This directory documents the human evaluation of REWIND: the six rating tasks and the interface the raters used.
+
+Contents
+
+| Path | What it is |
+|---|---|
+| `tasks.md` | Tasks A–F: question, answer options, item counts, time limit, what each task measures |
+| `guide.pdf` | Study guide (one page per task with a screenshot of the English interface) |
+| `figures/task{A..F}.gif`, `figures/task{A..F}.png` | Animation and screenshot of each task |
+
+## Task screens
+
+**Part 1 · A · Real or AI** — Is this from a real match, or AI-generated?
+
+![Task A](figures/taskA.gif)
+
+
+**Part 2 · B · Blind comparison** — From the BLUE *role*'s (*champion*) point of view, which play is better?
+
+![Task B](figures/taskB.gif)
+
+
+**Part 3 · C · Labeled comparison** — Same question as Part 2; the sides are labelled ACTUAL / AI PICK.
+
+![Task C](figures/taskC.gif)
+
+**Part 4 · D · Executability** — In the comparison window, whose movement could not be executed in a real game? Select every such player, or "None".
+
+![Task D](figures/taskD.gif)
+
+
+**Part 5 · E · Teamfight or not** — Is this a teamfight?
+
+![Task E](figures/taskE.gif)
+
+**Part 6 · F · Who dies?** — Who will die in the fight right after this clip? Select every player you expect to die, or "None".
+
+![Task F](figures/taskF.gif)
+
+## Procedure
+
+Raters first choose their main role (Top, Jungle, Mid, ADC, Support); the champion playing that role on the coached (blue) team is highlighted in every clip and the Part 2–3 question is asked from that champion's point of view. Each part starts with an instruction screen, followed by one practice item with numbered on-screen steps, then the study items. Every item has a 20-second limit; a timed-out item may be retried once. Answers are saved when pressed and cannot be changed. See `tasks.md` for the six tasks and the clip structure.
+
+## Rendering of the clips
+
+The study interface draws each situation from the same per-frame data that the models use: positions of the ten players, health, level, cooldowns and death flags. Two renderers exist.
+
+**3D view (used in the study).** The default view is a 3D rendering of Summoner's Rift with animated champion models, drawn with [three.js](https://threejs.org/) r170 (MIT; bundled locally, no CDN) and its `meshopt_decoder` (MIT). The terrain mesh was converted from the game client's map geometry (`base_srx.mapgeo`, patch 16.8) with an in-house converter written from the format references of [LeagueToolkit](https://github.com/LeagueToolkit/LeagueToolkit), [CDTB](https://github.com/CommunityDragon/CDTB) and [FrankTheBoxMonster's MAPGEO/NGRID converters](https://github.com/FrankTheBoxMonster); the walkable-height map comes from the client's navigation grid (`.aimesh_ngrid`) through the same converter. Champion models (skin 0 mesh, skeleton, idle/run/death animations, 512 px textures) were converted from the client's champion archives with the same in-house tooling and compressed with [gltfpack](https://github.com/zeux/meshoptimizer) (MIT). Above each champion a fixed-size sprite shows the portrait and a health bar; a team-coloured ring marks the feet; the last 18 frames of movement (60 for the highlighted champion) are drawn as a trail; off-screen champions are pinned to the screen edge. Paired clips share one camera; a toggle switches between an overhead whole-map view and a fight-centred view.
+
+**2D view (fallback in the study).** The same data drawn on a 2D canvas over the in-game minimap: the minimap image is Riot Data Dragon `map11.png` (version 16.18.1), champion portraits are Data Dragon champion icons, role icons come from CommunityDragon's static assets. World coordinates map linearly onto the 512 px minimap (world range 60–14,860 units, y flipped); the default camera shows the whole map and a "fight zoom" centres on the median position of the last 20 frames with a half-width of at least 3,200 units. Dead champions keep their last position and are greyed out with a cross.
+
+Fonts in the interface: Inter Tight and Pretendard (both SIL OFL).
+
+Game-derived assets (map geometry, champion models, minimap image, portraits, spell and role icons) are Riot Games' property and are **not redistributed** here.
+
+## Figures
+
+`figures/` was captured from the English version of the study's tutorial pages with headless Chrome (viewport 1920 × 1080, device scale 1, role "Mid"). Before each capture the service name, navigation logo, contact links and tutorial markers were hidden by injected CSS, and the image was cropped to the task area (question, side panels, clip, controls and answer row). The screenshots show the 3D view. The animations (`task{A..F}.gif`) step through the same clips every half frame from the start of the lead-up to the end of the comparison window with the interface's interpolation between recorded frames, cropped to the same task area and scaled to 720 px wide (560 px for Task E), with the clock hidden.
